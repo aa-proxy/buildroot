@@ -1,0 +1,29 @@
+#!/bin/sh
+#
+# PID 1 on radxa03w. Names the boot disk from the kernel root= argument
+# before the shared overlay init starts, so fstab and SWUpdate follow the
+# MMC device that was actually booted (eMMC is mmcblk0, the microSD slot
+# is mmcblk1).
+#
+
+if [ ! -e /proc/cmdline ]; then
+	mount -t proc proc /proc
+fi
+
+root=
+for arg in $(cat /proc/cmdline); do
+	case "$arg" in
+		root=*) root=${arg#root=} ;;
+	esac
+done
+
+case "$root" in
+	/dev/mmcblk*p*)
+		disk=${root%p*}
+		ln -sfn "${disk}p1" /dev/aa-boot
+		ln -sfn "${disk}p2" /dev/aa-rootfsA
+		ln -sfn "${disk}p3" /dev/aa-rootfsB
+		;;
+esac
+
+exec /etc/overlay_init

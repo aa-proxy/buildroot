@@ -12,7 +12,7 @@ software =
 						type = "raw";
 						compressed = "zlib";
 						installed-directly = true;
-						device = "/dev/mmcblk1p2";
+						device = "/dev/aa-rootfsA";
 					}
 				);
 				scripts: (
@@ -39,7 +39,7 @@ software =
 						type = "raw";
 						compressed = "zlib";
 						installed-directly = true;
-						device = "/dev/mmcblk1p3";
+						device = "/dev/aa-rootfsB";
 					}
 				);
 				scripts: (
