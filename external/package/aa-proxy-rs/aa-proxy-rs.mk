@@ -38,10 +38,10 @@ endif
 ifeq ($(BR2_PACKAGE_AA_PROXY_RS),y)
 ifeq ($(RUSTC_TARGET_NAME),arm-unknown-linux-gnueabihf)
 # disable wasm-scripting on armv6 (wasmtime doesn't support it)
-AA_PROXY_RS_CARGO_BUILD_OPTS += --no-default-features
+AA_PROXY_RS_CARGO_BUILD_OPTS += --no-default-features --features openssl-backend
 else
 # keep wasm-scripting, but disable io-uring
-AA_PROXY_RS_CARGO_BUILD_OPTS += --no-default-features --features wasm-scripting
+AA_PROXY_RS_CARGO_BUILD_OPTS += --no-default-features --features wasm-scripting,openssl-backend
 endif
 endif
 
