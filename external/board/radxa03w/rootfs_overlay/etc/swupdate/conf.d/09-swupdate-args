@@ -2,11 +2,10 @@
 
 ROOTFS="$(swupdate -g)"
 
-if [ "$ROOTFS" = "/dev/mmcblk1p2" ]; then
-    SELECTION="stable,part2"
-else
-    SELECTION="stable,part1"
-fi
+case "$ROOTFS" in
+    *p3) SELECTION="stable,part1" ;;
+    *)   SELECTION="stable,part2" ;;
+esac
 
 USTATE="$(fw_printenv -n ustate)"
 if [ "$USTATE" != "0" ]; then

@@ -4,7 +4,11 @@ CONFIG_GZIP=y
 
 CONFIG_ENV_IS_IN_FAT=y
 # CONFIG_ENV_RELOC_GD_ENV_ADDR is not set
-CONFIG_ENV_FAT_DEVICE_AND_PART="0:1"
+# uboot.env only carries bootpart/ustate/bootlimit. Without APPEND, importing
+# it replaces the whole default environment and drops bootcmd.
+CONFIG_ENV_APPEND=y
+# Leading colon: use the MMC device U-Boot was loaded from (SD or eMMC).
+CONFIG_ENV_FAT_DEVICE_AND_PART=":1"
 CONFIG_ENV_SIZE=0x4000
 
 CONFIG_USB=n
