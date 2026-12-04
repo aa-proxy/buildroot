@@ -1,0 +1,81 @@
+From: Daniel Kromberg <4953452+SaulGoodman1337@users.noreply.github.com>
+Subject: [PATCH] ARM: dts: rv1109-cs317: fix CPU OPP max voltage so cpufreq works
+
+vdd-arm is a pwm-regulator limited to 650..950 mV, but every entry of the
+rv1126 cpu0 OPP table uses <target min 1000000>. The 4.19 OPP core requires
+the regulator to support the whole min..max range, so all CPU OPPs are
+rejected ("OPP not supported by regulators"), cpufreq never probes and the
+CPU stays at the 600 MHz APLL rate left by U-Boot.
+
+Clamp only the max cell to 950 mV. Target voltages are unchanged (all of
+them are <= 950 mV) and the regulator range is untouched: without a
+voltage-table the pwm-regulator maps duty cycle linearly onto min..max, so
+raising regulator-max-microvolt would shift every requested voltage.
+
+Tested on AAWireless 1 (CS317): cpufreq exposes 408..1512 MHz, 1512 MHz at
+900 mV (pvtm-volt-sel=4), ~48 C under Android Auto.
+
+---
+--- a/arch/arm/boot/dts/rv1109-cs317.dts
++++ b/arch/arm/boot/dts/rv1109-cs317.dts
+@@ -224,6 +224,60 @@
+ 	cpu-supply = <&vdd_arm>;
+ };
+ 
++&cpu0_opp_table {
++	opp-408000000 {
++		opp-microvolt = <725000 725000 950000>;
++		opp-microvolt-L0 = <725000 725000 950000>;
++	};
++	opp-600000000 {
++		opp-microvolt = <725000 725000 950000>;
++		opp-microvolt-L0 = <725000 725000 950000>;
++	};
++	opp-816000000 {
++		opp-microvolt = <725000 725000 950000>;
++		opp-microvolt-L0 = <750000 750000 950000>;
++	};
++	opp-1008000000 {
++		opp-microvolt = <775000 775000 950000>;
++		opp-microvolt-L0 = <800000 800000 950000>;
++		opp-microvolt-L1 = <775000 775000 950000>;
++		opp-microvolt-L2 = <775000 775000 950000>;
++		opp-microvolt-L3 = <750000 750000 950000>;
++		opp-microvolt-L4 = <725000 725000 950000>;
++	};
++	opp-1200000000 {
++		opp-microvolt = <850000 850000 950000>;
++		opp-microvolt-L0 = <875000 875000 950000>;
++		opp-microvolt-L1 = <850000 850000 950000>;
++		opp-microvolt-L2 = <850000 850000 950000>;
++		opp-microvolt-L3 = <825000 825000 950000>;
++		opp-microvolt-L4 = <800000 800000 950000>;
++	};
++	opp-1296000000 {
++		opp-microvolt = <875000 875000 950000>;
++		opp-microvolt-L0 = <925000 925000 950000>;
++		opp-microvolt-L1 = <875000 875000 950000>;
++		opp-microvolt-L2 = <875000 875000 950000>;
++		opp-microvolt-L3 = <850000 850000 950000>;
++		opp-microvolt-L4 = <825000 825000 950000>;
++	};
++	opp-1416000000 {
++		opp-microvolt = <925000 925000 950000>;
++		opp-microvolt-L0 = <975000 975000 950000>;
++		opp-microvolt-L1 = <925000 925000 950000>;
++		opp-microvolt-L2 = <925000 925000 950000>;
++		opp-microvolt-L3 = <900000 900000 950000>;
++		opp-microvolt-L4 = <875000 875000 950000>;
++	};
++	opp-1512000000 {
++		opp-microvolt = <975000 975000 950000>;
++		opp-microvolt-L1 = <975000 975000 950000>;
++		opp-microvolt-L2 = <950000 950000 950000>;
++		opp-microvolt-L3 = <925000 925000 950000>;
++		opp-microvolt-L4 = <900000 900000 950000>;
++	};
++};
++
+ &cpu_tsadc {
+ 	status = "okay";
+ };
