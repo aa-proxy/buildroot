@@ -38,4 +38,9 @@ done
 # - sort the final output alphabetically
 cat "${FILES[@]}" | awk -F'=' '/^[^#]/{a[$1]=$0} END {for (i in a) print a[i]}' | sort > "${GEN_DEFCONFIG}"
 
+# Append HDMI after the final board-specific fragment list, preserving codecs.
+if [[ "$ARG" == rpi* ]]; then
+    sed -i '/^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=/s|"$| $(BR2_EXTERNAL_AA_PROXY_OS_PATH)/board/rpi/hdmi.fragment"|' "${GEN_DEFCONFIG}"
+fi
+
 echo "Generated config: ${GEN_DEFCONFIG}"

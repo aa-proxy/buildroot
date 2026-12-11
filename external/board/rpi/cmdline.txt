@@ -1,1 +1,1 @@
-init=/etc/overlay_init ro rootwait quiet logo.nologo console=tty2
+init=/etc/overlay_init ro rootwait quiet logo.nologo console=tty1 consoleblank=0

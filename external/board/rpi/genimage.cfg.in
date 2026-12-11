@@ -5,7 +5,7 @@ image boot.vfat {
 		}
 	}
 
-	size = 32M
+	size = 64M
 }
 
 image userdata.ext4 {
