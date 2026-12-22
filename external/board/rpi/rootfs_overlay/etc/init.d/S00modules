@@ -13,6 +13,23 @@ case "$1" in
 		if modinfo bcm2835_codec >/dev/null 2>&1; then
 			modprobe bcm2835_codec
 		fi
+		# Optional I2C real-time clock, enabled by the user with
+		# dtoverlay=i2c-rtc,<chip> in config.txt: set the system time from it
+		if grep -qsE 'ds13|ds3231|pcf85' $(find /proc/device-tree -path '*i2c*' -name compatible 2>/dev/null); then
+			for m in i2c-bcm2835 i2c-designware-platform rtc-ds1307 rtc-pcf8523 rtc-pcf85063; do
+				modprobe -q "$m" 2>/dev/null
+			done
+			n=0
+			while [ ! -e /dev/rtc0 ] && [ $n -lt 3 ]; do
+				sleep 1
+				n=$((n + 1))
+			done
+			if [ -e /dev/rtc0 ] && hwclock -s -u; then
+				echo "System time set from the RTC: $(date)"
+			else
+				echo "RTC enabled in config.txt but not available"
+			fi
+		fi
 		;;
 	*)
 		echo "Usage: $0 {start}"
