@@ -17,7 +17,7 @@ case "$1" in
 		# dtoverlay=i2c-rtc,<chip> in config.txt: set the system time from it
 		# (no "grep $(find ...)": with no files found grep would read stdin and
 		# block the boot)
-		if find /proc/device-tree -path '*i2c*' -name compatible -exec cat {} \; 2>/dev/null </dev/null |
+		if find /sys/firmware/devicetree/base/ -path '*i2c*' -name compatible -exec cat {} \; 2>/dev/null </dev/null |
 			tr '\0' '\n' | grep -qE 'ds13|ds3231|pcf85'; then
 			for m in i2c-bcm2835 i2c-designware-platform rtc-ds1307 rtc-pcf8523 rtc-pcf85063; do
 				modprobe -q "$m" 2>/dev/null
