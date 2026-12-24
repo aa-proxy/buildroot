@@ -28,6 +28,21 @@
 	};
 };
 
+/* Optional DS3231 real-time clock on the 40-pin header: SDA pin 27, SCL pin 28
+ * (the board has pull-ups on them), 3.3V pin 1 or 17, GND e.g. pin 30. Without
+ * a module the driver's probe just fails.
+ */
+&i2c4 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c4m0_xfer>;
+
+	rtc {
+		compatible = "maxim,ds3231";
+		reg = <0x68>;
+	};
+};
+
 &pinctrl {
 	bluetooth {
 		bt_reg_on_h: bt-reg-on-h {
