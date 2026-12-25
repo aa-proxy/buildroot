@@ -28,18 +28,39 @@
 	};
 };
 
-/* Optional DS3231 real-time clock on the 40-pin header: SDA pin 27, SCL pin 28
- * (the board has pull-ups on them), 3.3V pin 1 or 17, GND e.g. pin 30. Without
- * a module the driver's probe just fails.
+/* Optional DS3231 real-time clock on the 40-pin header, wired like on the
+ * Raspberry Pi so modules made for it plug onto pins 1-9: 3.3V pin 1, SDA
+ * pin 3, SCL pin 5, GND pin 9. These pins are I2C3-M0, but the I2C3
+ * controller is used on its M1 pins by the USB-C controller (fusb302), so
+ * the bus is bit-banged (about 50 kHz, plenty for an RTC). The internal
+ * pull-ups are enabled, most modules add their own. Without a module the
+ * driver's probe just fails.
  */
-&i2c4 {
-	status = "okay";
-	pinctrl-names = "default";
-	pinctrl-0 = <&i2c4m0_xfer>;
+/ {
+	i2c_rtc: i2c-rtc {
+		compatible = "i2c-gpio";
+		sda-gpios = <&gpio1 RK_PA0 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		scl-gpios = <&gpio1 RK_PA1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		i2c-gpio,delay-us = <10>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&i2c_rtc_pins>;
+		#address-cells = <1>;
+		#size-cells = <0>;
 
-	rtc {
-		compatible = "maxim,ds3231";
-		reg = <0x68>;
+		rtc@68 {
+			compatible = "maxim,ds3231";
+			reg = <0x68>;
+		};
+	};
+};
+
+&pinctrl {
+	i2c-rtc {
+		i2c_rtc_pins: i2c-rtc-pins {
+			rockchip,pins =
+				<1 RK_PA0 RK_FUNC_GPIO &pcfg_pull_up>,
+				<1 RK_PA1 RK_FUNC_GPIO &pcfg_pull_up>;
+		};
 	};
 };
 
