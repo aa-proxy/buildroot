@@ -23,3 +23,6 @@ bogus-priv
 
 # Enable DHCPv4 Rapid Commit
 dhcp-rapid-commit
+
+# Don't ping an address before offering it (delays the first DHCP reply by up to 3 s)
+no-ping
