@@ -4,7 +4,13 @@ set -u
 set -e
 set -x
 
-cat << EOF > "${BINARIES_DIR}/uboot_vars.txt"
+# U-Boot imports uboot.env in place of its built-in environment, so the
+# file has to carry the whole default environment (bootcmd, load
+# addresses, ...) and not only our variables.
+grep -vE '^(bootpart|ustate|bootlimit)=' "${TARGET_DIR}/etc/u-boot-initial-env" \
+	> "${BINARIES_DIR}/uboot_vars.txt"
+
+cat << EOF >> "${BINARIES_DIR}/uboot_vars.txt"
 bootpart=2
 ustate=0
 bootlimit=3
